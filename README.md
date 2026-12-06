@@ -4,7 +4,7 @@
 
 - **ชุดที่ 1** — ครู... เล่าเรื่อง (@Teerawattappala): การ์ตูนกระดาษตัดแปะ 30 วินาที 6 บท
 - **ชุดที่ 2** — ครูอภิวัฒน์ "สอนสร้างสื่อ" (@KruApiwat): ซีรีส์ Claude สร้างคลิป + สาย Gemini/ffmpeg + สายเจนวิดีโอตรง
-- **ชุดที่ 3** — Automated Video Pipeline: สร้างวิดีโอเล่าเรื่องจากภาพถ่ายอัตโนมัติด้วย Claude Code / Antigravity (`storyboard.json` + `edge-tts` + FFmpeg / Remotion)
+- **ชุดที่ 3** — Automated Video Pipeline: สร้างวิดีโอเล่าเรื่องจากภาพถ่ายอัตโนมัติด้วย Claude Code / Antigravity (`storyboard.json` + `edge-tts` + FFmpeg / Remotion / Concat MCP)
 
 ---
 
@@ -73,12 +73,12 @@
 
 | ไฟล์ | เนื้อหา |
 |---|---|
-| [pipelines/automated-photo-video.md](pipelines/automated-photo-video.md) | โครงสร้าง `storyboard.json`, พากย์เสียงไทยอัตโนมัติด้วย `edge-tts`, เปรียบเทียบ **Python + FFmpeg** vs **Remotion (React)**, มิกซ์ BGM ด้วย Audio Ducking และลำดับสั่งงาน AI 3 ขั้นตอน |
+| [pipelines/automated-photo-video.md](pipelines/automated-photo-video.md) | โครงสร้าง `storyboard.json`, พากย์เสียงไทยอัตโนมัติด้วย `edge-tts`, เปรียบเทียบ **Python + FFmpeg** vs **Remotion (React)** vs **Concat (MCP)**, มิกซ์ BGM ด้วย Audio Ducking และเคล็ดลับ Scene Cache / Draft mode สำหรับคลิปยาว |
 
 **ประเด็นเด่นของชุดนี้**
 - **ไฟล์กลาง `storyboard.json`** — สแกนภาพจากหลายโฟลเดอร์ (ตามชื่อไฟล์หรือวันที่ EXIF) จับคู่บทพากย์และเก็บ `duration` เสียงจริงให้ภาพเปลี่ยนจังหวะพอดีกับเสียง
 - **พากย์เสียงฟรีแบบ Batch ด้วย `edge-tts`** — เสียงไทย `th-TH-PremwadeeNeural` (หญิง) / `th-TH-NiwatNeural` (ชาย) ได้ทั้ง `.mp3` และซับ `.srt`/`.vtt`
-- **เลือกสาย Render ตามงาน** — **Python + FFmpeg** เร็วที่สุด (10 นาที Render ~1–3 นาที, มี Ken Burns `zoompan` + Audio Ducking `sidechaincompress`) หรือ **Remotion (React)** สำหรับงานที่ต้องการ Title/ซับเคลื่อนไหว และ Preview แบบ Real-time บน Browser
+- **เลือกสาย Render ตามงาน** — **Python + FFmpeg** เร็วและเสถียรสุดสำหรับให้ Claude เขียนสคริปต์ (10 นาที Render ~1–3 นาที, แยก Scene Cache + `--draft`/`--final` ได้), **Remotion (React)** สำหรับงานโมชัน/ซับเคลื่อนไหว, หรือ **Concat (`jub0t/Concat`)** ที่เป็น open-source CapCut พร้อม MCP ในตัว สำหรับแนวทาง Hybrid (AI วางโครง + คนเปิด GUI เก็บงาน)
 
 ---
 
