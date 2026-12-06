@@ -24,6 +24,7 @@
 | 4 | [04-images.md](04-images.md) | สร้างภาพ 12 ภาพ — ตัวละครหน้าเดิมทุกภาพ, พื้นโปร่งใส | [pbIUS0fi42U](https://youtu.be/pbIUS0fi42U) |
 | 5 | [05-voice.md](05-voice.md) | ทำเสียงพากย์ด้วย AI ของ Google (8 ประโยค) | [SrlwJXz-rBg](https://youtu.be/SrlwJXz-rBg) |
 | 6 | [06-assemble.md](06-assemble.md) | ให้ AI ประกอบฉาก + ส่งออกเป็นไฟล์วิดีโอ | [pKn2IgcSbMU](https://youtu.be/pKn2IgcSbMU) |
+| 7 | [07-photo-story-ideas.md](07-photo-story-ideas.md) | ไอเดีย: วิดีโอเล่าเรื่องยาวจากภาพถ่ายจริง + แบ่งงาน Claude/Antigravity + upscale | — |
 
 ### วิธีใช้คลังนี้
 
