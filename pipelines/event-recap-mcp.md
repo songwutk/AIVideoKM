@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| **แหล่งที่มา** | สรุปจากการวิเคราะห์ร่วมกันระหว่าง Antigravity + Gemini ([share.gemini.google/dlnvEZos8MXM](https://share.gemini.google/dlnvEZos8MXM)) และตรวจเอกสารจริงจาก repo `jub0t/Concat`, `storytold/filmcraft` และคู่แข่ง MCP |
-| **วันที่สรุป** | 2026-12-09 |
+| **แหล่งที่มา** | สรุปจากการวิเคราะห์ร่วมกันระหว่าง Antigravity + Gemini ([share.gemini.google/dlnvEZos8MXM](https://share.gemini.google/dlnvEZos8MXM)), ตรวจเอกสารจริงจาก `jub0t/Concat`, `storytold/filmcraft`, [kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill) และบทเรียนจากการรันจริง (683 ไฟล์) |
+| **วันที่สรุป** | 2026-12-09 (อัปเดตเพิ่มแนวทางกันสั่น 2-pass `vidstab`, ทริค FFmpeg จากงานจริง และ `kajisho5/ffmpeg-skill`) |
 | **โจทย์** | มีไฟล์ `.jpg` และ `.mp4` จากเหตุการณ์จริง ต้องการเรียงตามเวลาจาก metadata, เน้นภาพวิดีโอก่อน, ตัดคัดเฉพาะช่วงสำคัญ ความยาวรวมไม่เกิน 5 นาที (≤ 300 วินาที) |
 | **เครื่องมือหลัก** | Python (`ffprobe` / `exiftool` / `PySceneDetect` / Whisper) + `edit_plan.json` + **Concat MCP** / **FilmCraft MCP** / ทางเลือกอื่น |
 
@@ -38,16 +38,16 @@
 | กลุ่ม / แนวทาง | ตัวอย่างโปรเจกต์เด่น | จุดเด่น | ข้อจำกัดสำหรับโจทย์สรุปเหตุการณ์ |
 |---|---|---|---|
 | **1. AI-Native Timeline + MCP** *(คู่แข่งตรง)* | [pireel/pireel](https://github.com/pireel/pireel), [VelornLabs/velorn](https://github.com/VelornLabs/velorn), [MakeMyClip/editor](https://github.com/MakeMyClip/editor) | มีหน้าจอ timeline + MCP ในตัว; `pireel` เด่นตัดคลิป+B-roll+export ไป Premiere/DaVinci; `MakeMyClip` เด่นตัดตาม transcript ด้วย `whisper.cpp`; `velorn` มี MCP 100+ tools + เชื่อม ComfyUI | คอมมูนิตี้และขนาดโปรเจกต์ยังเล็กกว่า Concat (ยกเว้น `OpenCut-app/OpenCut` ที่ใหญ่แต่เน้นเว็บ GUI มากกว่า MCP) |
-| **2. Headless FFmpeg MCP** *(ไม่มี GUI)* | [KyaniteLabs/kinocut](https://github.com/KyaniteLabs/kinocut), `chandler767/mcp-video-editor` (Go), `Mnehmos/mnehmos.ffmpeg-llm.mcp` | เร็ว เบา เสถียรสุด รองรับทุก codec ที่ FFmpeg อ่านได้ มี tool แบบมีโครงสร้าง+guardrail ไม่ต้องให้ AI เดา flag ดิบ และรันบนเซิร์ฟเวอร์ได้ | ไม่มี GUI ให้คนเปิดมาลากขยับจังหวะตัดหรือแก้ข้อความด้วยมือทีหลัง |
+| **2. Headless FFmpeg Skill / MCP** *(ไม่มี GUI)* | **[kajisho5/ffmpeg-skill](https://github.com/kajisho5/ffmpeg-skill)** (★15K+, MIT), [KyaniteLabs/kinocut](https://github.com/KyaniteLabs/kinocut), `chandler767/mcp-video-editor` (Go), `Mnehmos/mnehmos.ffmpeg-llm.mcp` | เร็ว เบา เสถียรสุด รองรับทุก codec ที่ FFmpeg อ่านได้; `ffmpeg-skill` เด่นมากด้วย 41 typed tools (Python stdlib ล้วน) + MCP + ระบบตรวจผลอัตโนมัติ (`check.py`/`look.py`) และป้องกันการเขียนทับต้นฉบับ | ไม่มี GUI ให้คนเปิดมาลากขยับจังหวะตัดหรือแก้ข้อความด้วยมือทีหลัง |
 | **3. CapCut / OpenCut Draft MCP** *(แก้ไฟล์ Draft)* | `JmsLdrn/capcut-mcp`, `capcutfor1month-oss/capcut-mcp-full`, `kenimo49/opencut-mcp` | ให้ AI สร้างโปรเจกต์แล้วเปิดใน **CapCut Desktop** มาแต่งเอฟเฟกต์/เพลง/Export ต่อได้ทันที | CapCut ไม่มี API ทางการ (แก้ `draft_content.json` ตรงๆ) เสี่ยงพังเมื่อ CapCut อัปเดต และสั่ง render อัตโนมัติยาก |
 | **4. NLE Bridge MCP** *(โปรแกรมตัดต่อรุ่นใหญ่)* | DaVinci Resolve (`lordhoell/davinci-resolve-mcp`, `hiteshK03/davinci-resolve-mcp`), Kdenlive (`mhbxyz/kdenlive-mcp`, `D-Ogi/mcp-kdenlive`, `felixkarevo/kdenlive-mcp`), Premiere (`hetpatel-11/Adobe_Premiere_Pro_MCP`) | คุมโปรแกรมระดับโปรดักชันได้จริง; สาย Kdenlive เขียนไฟล์ `.kdenlive` (MLT XML) ตรงๆ หรือมีคำสั่งรวมอย่าง `build_timeline` และ `add_transitions_batch` | ตั้งค่าซับซ้อนกว่า (Resolve scripting API เต็มรูปแบบมักต้องใช้รุ่น Studio ที่เสียเงิน; บางตัวต้องเปิดโปรแกรมหลัก/D-Bus คู่กัน) |
 | **5. Code-First & Timeline Interchange** *(ไม่ต้องพึ่ง MCP ตลอดทาง)* | **Remotion** (`remotion.dev/mcp` + Agent Skills), **OpenTimelineIO / `.fcpxml` / `.kdenlive`** | **Remotion** เป๊ะมากสำหรับงานที่มี Template/วันที่/กราฟิกตายตัว; ส่วนการเจน **`.fcpxml` / `.kdenlive`** จาก Python โยนเข้า **DaVinci Resolve (Free)** หรือ **Kdenlive** ได้เลยโดยไม่เปลือง token เรียก MCP ทีละคลิป | Remotion ไม่ใช่ NLE สำหรับลากขยับฟุตเทจดิบหลายสิบคลิป; สาย `.fcpxml` ต้องใช้ Python เขียนโครงสร้าง timeline เอง |
 
 ### สรุปเลือกตามแนวทางที่ชอบ
 - **Hybrid AI + GUI จบในตัวเดียวบน Windows** → `jub0t/Concat` (หรือ `pireel/pireel` ถ้าเน้นตัดตามบทพูด + B-roll)
-- **รันอัตโนมัติ 100% ไม่ยุ่ง GUI (เร็วและนิ่งสุด)** → `KyaniteLabs/kinocut` / `FFmpeg MCP` หรือ Python + FFmpeg ตรงๆ
+- **รันอัตโนมัติ 100% ไม่ยุ่ง GUI (เร็ว นิ่ง มีระบบตรวจผลในตัว)** → **[`kajisho5/ffmpeg-skill`](https://github.com/kajisho5/ffmpeg-skill)** (`npx ffmpeg-skill`), `KyaniteLabs/kinocut`, หรือสคริปต์ Python + FFmpeg ตรงๆ
 - **AI ตัดหยาบ + คนเกลาต่อในโปรแกรมฟรีที่เสถียรระดับโปร** → Python สร้าง `.fcpxml` เข้า **DaVinci Resolve (Free)** หรือ `.kdenlive` เข้า **Kdenlive** (หรือลอง `CapCut MCP` / `Kdenlive MCP`)
-- **เน้น Template กราฟิก/วันที่/Timeline สวยเป็นระบบ** → **Remotion**
+- **เน้น Template กราฟิก/วันที่/Timeline สวยเป็นระบบ** → **Remotion** (หรือ `remotion-ffmpeg-skill`)
 
 ---
 
@@ -115,6 +115,70 @@ output.mp4 (≤ 5 นาที) + ไฟล์โปรเจกต์สำห�
 - ส่ง `edit_plan.json` ให้ Agent เรียกตามลำดับ:
   `project_create` → `media_import` → `clips_add_sequence` / `clip_trim` → `title_add` → `preview_frame` (ตรวจภาพ) → `project_save` → `export_start`
 - **ข้อควรระวังบน Windows สำหรับ Concat MCP:** หากไฟล์ฟุตเทจอยู่นอก Home folder (เช่น `D:\events`) ต้องกำหนดตัวแปร environment `CONCAT_MCP_ROOTS=D:\events` ให้ MCP server เข้าถึงได้ในโหมด `headless`
+
+---
+
+## 4. บทเรียนจากงานจริง (Field Notes: กันสั่น, ภาพนิ่งไม่กระตุก, พาโนรามา, HEIC & ประหยัด Token)
+
+ปัญหาจริงที่พบและวิธีแก้ที่ได้ผลดีจากการทำวิดีโอสรุปเหตุการณ์จริง (683 ไฟล์ → คลิป 4:22 น.):
+
+### 4.1 แก้ปัญหาวิดีโอมือไม่นิ่งด้วย 2-Pass `vidstab` (ดีกว่า `deshake` ทั่วไป)
+- ใช้ฟิลเตอร์ **`vidstabdetect` (Pass 1) → `vidstabtransform` (Pass 2)** ของ FFmpeg แทน `deshake` แบบ 1-pass เพราะวิเคราะห์ทิศทางการสั่นของกล้องทั้งคลิปก่อนแล้วค่อยปรับให้นิ่งแบบนุ่มนวล:
+  ```bash
+  # Pass 1: วิเคราะห์เฉพาะช่วงที่ตัด (-ss / -t) เพื่อประหยัดเวลา ไม่ต้องสแกนคลิปดิบทั้งไฟล์
+  ffmpeg -y -ss 22.0 -t 11.0 -i input.mp4 \
+    -vf "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30,vidstabdetect=shakiness=7:accuracy=12:result=V063.trf" \
+    -f null -
+
+  # Pass 2: กันสั่น + optzoom=1 (ซูมอัตโนมัติกันขอบดำ) + unsharp เบาๆ คืนความคม
+  ffmpeg -y -ss 22.0 -t 11.0 -i input.mp4 \
+    -vf "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30,vidstabtransform=input=V063.trf:smoothing=15:optzoom=1:interpol=bicubic,unsharp=5:5:0.4:3:3:0.0,format=yuv420p" \
+    output_V063.mp4
+  ```
+- **ทริคสำคัญบน Windows:** พาธไฟล์ที่มี `D:\...` มักทำให้พารามิเตอร์ `result=` / `input=` ของ `vidstab` แปลผลผิดเพราะเครื่องหมาย `:` — **แก้โดยรัน `subprocess.run(..., cwd=trf_dir)` แล้วส่งแค่ชื่อไฟล์เปล่า (`V063.trf`)**
+- **แคชไฟล์ `.trf` และ Scene แยกไว้:** เมื่อแก้ฉากอื่นหรือเปลี่ยนไตเติล จะไม่ต้องเสียเวลาวิเคราะห์กันสั่นใหม่ทั้ง 30–40 คลิป
+
+### 4.2 ภาพนิ่ง `.jpg` กระตุกขยับไปมาเล็กน้อยเวลาทำเป็นวิดีโอ
+- **สาเหตุ:** ฟิลเตอร์ `zoompan` ของ FFmpeg ปัดเศษพิกัดเป็นจำนวนเต็มเวลาซูมช้าๆ ทำให้ภาพดูสั่นกระตุกทีละ 1 พิกเซล
+- **วิธีแก้:** ถ้าต้องการให้ภาพนิ่งคมและนิ่งสนิท ให้ตัด `zoompan` ออก ใช้เพียง `scale=W:H:force_original_aspect_ratio=increase,crop=W:H,fps=30` แทน (เรนเดอร์เร็วขึ้นหลายเท่าและนิ่ง 100%)
+
+### 4.3 ภาพพาโนรามากว้างมาก (`2.5:1` ขึ้นไป) — แพนซ้าย→ขวาเต็มจอไม่กระตุก
+- หากใช้ center-crop ปกติจะตัดคนด้านซ้าย-ขวาหายไป แต่ถ้าใช้ `crop` แบบเลื่อนพิกัด `x` ด้วย `t` บนภาพที่สเกลความสูงเท่ากับ `H` จะได้การแพนเต็มจอ 16:9 ที่ลื่นและไม่มีขอบดำ:
+  ```bash
+  ffmpeg -loop 1 -framerate 30 -t 4.5 -i pano.jpg \
+    -vf "scale=-2:1080:flags=lanczos,crop=1920:1080:x='(iw-1920)*min(1,t/4.5)':y=0,fps=30,format=yuv420p" \
+    scene_pano.mp4
+  ```
+
+### 4.4 จัดการ `.heic` และสร้าง Contact Sheets เพื่อประหยัด Token
+- **ระวัง `.heic` กับ FFmpeg:** `ffmpeg` เดี่ยวๆ อาจถอดภาพ `.heic` แบบ tiled grid ได้แค่แผ่นย่อย `512×512` — ควรใช้ Python + **`pillow-heif`** เพื่ออ่านภาพเต็มความละเอียดพร้อม EXIF และแปลงภาพที่เลือกเป็น `.jpg` ก่อนส่งต่อ
+- **Contact Sheets ประหยัด Token >95%:** รวม thumbnail วิดีโอ 127 คลิปเป็นแผ่นตาราง `5×4` แค่ **7 รูป** (พร้อมป้าย `ID เวลา ความยาว [L/P]`) และสกัด 3 คีย์เฟรม (`15% / 50% / 85%`) เฉพาะคลิปยาว ≥ 15s เพื่อให้ AI คัดช็อตและกำหนดจุด `in_sec–out_sec` ได้แม่นยำโดยไม่ต้องเปิดไฟล์ดิบหลายร้อยไฟล์
+
+### 4.5 ไตเติลภาษาไทย + จีนตัวเต็ม และมิกซ์ BGM ด้วย `amix`
+- **ไตเติลคมเป๊ะ 100%:** สร้าง HTML/CSS แล้วแคปด้วย `chrome.exe --headless=new --default-background-color=00000000 --window-size=1920,1080 --screenshot=title.png` จะได้ PNG พื้นโปร่งใสที่วรรณยุกต์ไทยและอักษรจีนตัวเต็มไม่เพี้ยน แล้วใช้ `overlay` + `fade:alpha=1`
+- **มิกซ์ BGM ไม่ให้เสียงเพลงเบาลงครึ่งหนึ่ง:** เมื่อใช้ `amix=inputs=2` ต้องใส่ **`:normalize=0`** เสมอ (`amix=inputs=2:duration=first:dropout_transition=2:normalize=0`) ไม่งั้น FFmpeg จะหารความดังเสียงลงอัตโนมัติ
+
+---
+
+## 5. แนวคิดและจุดเด่นจาก [`kajisho5/ffmpeg-skill`](https://github.com/kajisho5/ffmpeg-skill) ที่ควรนำมาใช้
+
+`kajisho5/ffmpeg-skill` (★15K+, MIT) เป็นชุดเครื่องมือ FFmpeg สำหรับ Coding Agent (41 tools, Python stdlib ล้วน, ไม่มี API key, ใช้งานได้ทั้งแบบ Agent Skill และ MCP Server) ที่มีแนวปฏิบัติระดับโปรดักชันซึ่งเติมเต็มช่องว่างของ `AIVideoKM` ได้ดีมาก:
+
+1. **ลำดับการประมวลผลมาตรฐาน (Canonical Chain):**
+   `colour (HDR→SDR / LUT) → cut → join → silence → fit → caption/overlay → sync → audio → loudness → export`
+   *(ควรทำก่อน/หลังตามลำดับนี้เพื่อไม่ให้สีเพี้ยนหรือความดังเสียงเปลี่ยนหลังตัดต่อ)*
+2. **คุมความดังเสียงตามมาตรฐานสากล (`-14 LUFS`, True Peak `-1 dBTP`):**
+   แทนที่จะเดาค่า `volume=0.88` เอง ให้ใช้ `loudnorm` (2-pass EBU R128) เพื่อให้ความดังคลิปสม่ำเสมอบน YouTube / LINE / Facebook / TikTok
+3. **แปลง HDR → SDR อัตโนมัติสำหรับฟุตเทจมือถือยุคใหม่:**
+   คลิป 10-bit HDR จาก iPhone/Android เมื่อนำมารวมกับคลิป SDR ทั่วไปมักสีซีดหรือจ้าเกิน — ควรมีขั้น tone-mapping (HDR → SDR) ก่อนรวมคลิป
+4. **วงจรตรวจสอบอัตโนมัติ (`--dry-run` → `check` → `look`):**
+   - **`--dry-run --json`:** วางแผนและตรวจตัวเลขก่อนเรนเดอร์จริง
+   - **`check.py --platform X`:** ตรวจสเปกไฟล์ผลลัพธ์ (codec, aspect, fps, LUFS, ขนาดไฟล์) เทียบกับข้อจำกัดของแต่ละแพลตฟอร์ม
+   - **`look.py --tiles 3x2`:** สร้างภาพ Contact Sheet ของไฟล์ผลลัพธ์ให้ AI **เปิดดูพิกเซลจริงด้วยตาตัวเอง** ทุกครั้งที่มีการแก้ภาพ/ข้อความ/ครอป ก่อนรายงานว่าเสร็จ
+5. **แยก "สมอง (Brain)" ออกจาก "มือ (Hands)" + ป้องกันการเขียนทับไฟล์ต้นฉบับ:**
+   - ตัวเครื่องมือ FFmpeg เป็นแค่ "มือ" ที่ทำงานแบบ deterministic (ไม่แต่งบทพูดเอง ไม่เขียนทับไฟล์ต้นฉบับเด็ดขาด และต้องระบุ `--overwrite` ชัดเจนหากจะแทนที่ไฟล์เดิม)
+   - ในโหมด MCP โฆษณาเฉพาะ **12 core tools** เป็นค่าเริ่มต้น (ประหยัด context window) แต่ยังเรียกครบทั้ง 41 tools ตามชื่อได้เมื่อจำเป็น
+6. **เครื่องมือเสริมที่ `AIVideoKM` ยังไม่มี:** ตัดช่วงเงียบอัตโนมัติ (`silence.py`), จับซีนเปลี่ยนฉาก (`scenes.py`), ซิงก์เสียงหลายกล้องพร้อมแก้ drift (`sync.py` / `multicam.py`), ปรับสัดส่วน 16:9 ↔ 9:16 (`fit.py`), และซับคาราโอเกะ (`caption.py --animate pop --karaoke`)
 
 ---
 

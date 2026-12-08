@@ -74,7 +74,7 @@
 | ไฟล์ | เนื้อหา |
 |---|---|
 | [pipelines/automated-photo-video.md](pipelines/automated-photo-video.md) | โครงสร้าง `storyboard.json`, พากย์เสียงไทยอัตโนมัติด้วย `edge-tts`, เปรียบเทียบ **Python + FFmpeg** vs **Remotion (React)** vs **Concat (MCP)**, มิกซ์ BGM ด้วย Audio Ducking และเคล็ดลับ Scene Cache / Draft mode สำหรับคลิปยาว |
-| [pipelines/event-recap-mcp.md](pipelines/event-recap-mcp.md) | Pipeline สรุปเหตุการณ์ ≤ 5 นาทีจาก `.jpg` + `.mp4` เรียงตาม metadata (แก้ปัญหา timezone UTC vs `+07:00`, เน้นวิดีโอก่อน, คัดช่วงสำคัญลง `edit_plan.json`) + เปรียบเทียบ **`jub0t/Concat`** vs **`storytold/filmcraft`** และแผนที่คู่แข่ง Video Editor MCP ทั้งหมด |
+| [pipelines/event-recap-mcp.md](pipelines/event-recap-mcp.md) | Pipeline สรุปเหตุการณ์ ≤ 5 นาทีจาก `.jpg`/`.heic` + `.mp4` เรียงตาม metadata + เปรียบเทียบ **`jub0t/Concat`** vs **`storytold/filmcraft`** vs **[`kajisho5/ffmpeg-skill`](https://github.com/kajisho5/ffmpeg-skill)** + บทเรียนจากงานจริง (กันสั่น 2-pass `vidstab`, แก้ `zoompan` กระตุก, แพนพาโนรามา, Contact Sheets ประหยัด token, `loudnorm` -14 LUFS และ `look.py` ตรวจภาพผลลัพธ์) |
 
 **ประเด็นเด่นของชุดนี้**
 - **ไฟล์กลาง `storyboard.json` / `edit_plan.json`** — แยกขั้นตอน Pre-processing (สแกนไฟล์, normalize metadata เวลา, คัดช็อต/จับคู่บทพากย์) ด้วย Python ออกจากขั้นตอนประกอบวิดีโอ เพื่อไม่ให้ AI สแกนไฟล์ดิบผ่าน MCP ตรงๆ จนเปลือง context
