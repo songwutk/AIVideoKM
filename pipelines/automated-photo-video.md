@@ -64,7 +64,7 @@ output.mp4
 | **[Concat](https://github.com/jub0t/Concat) (MCP + GUI)** | Open-source ทางเลือกแทน CapCut (Rust, ฟรี, ไม่มีลายน้ำ, ทำงาน offline 100%) มี **MCP Server ในตัว (`concat --mcp`)** + JSON-RPC API ให้ AI วางคลิป/คีย์เฟรม/ซับ และดูภาพผ่าน `preview_frame` ได้ แล้วเปิดไฟล์โปรเจกต์มาแก้ต่อใน GUI ได้เหมือน CapCut | แนวทาง Hybrid: **ให้ AI วางโครง Timeline ทั้ง 10 นาที แล้วคนเปิดหน้าจอ GUI มาลากขยับจังหวะหรือเก็บงานเองตอนท้าย** | เร็ว + แก้ด้วยมือต่อได้ง่าย |
 
 #### ข้อควรรู้เพิ่มเติมเกี่ยวกับ Concat (`jub0t/Concat`)
-- **ยังอยู่ในช่วง Beta (v0.2.13)** — ใช้งานได้จริงแต่อาจยังมีบั๊กหรือมุมขรุขระอยู่บ้าง หากงานเร่งและต้องการความเสถียรสูงสุด สาย **Python + FFmpeg** ยังนิ่งกว่า
+- **ยังอยู่ในช่วง Beta (v0.2.14)** — ใช้งานได้จริงแต่อาจยังมีบั๊กหรือมุมขรุขระอยู่บ้าง หากงานเร่งและต้องการความเสถียรสูงสุด สาย **Python + FFmpeg** ยังนิ่งกว่า
 - **ยังไม่รองรับ Live Edit พร้อมกัน** — โปรเจกต์ถูกล็อกด้วย `concat.lock` (ฟีเจอร์ live mode อยู่ในแผน `#337`) ต้องทำงานเป็นรอบ: *AI สร้าง/แก้แล้ว save → คนเปิดดู/แก้ใน GUI*
 - **พาธไฟล์บน Windows** — ในโหมด `headless` MCP เข้าถึงได้เฉพาะ Home folder (`C:\Users\...`) หากภาพอยู่นอกโฟลเดอร์นี้ (เช่น ไดรฟ์ `F:\`) ต้องตั้งค่า env `CONCAT_MCP_ROOTS` เพิ่ม
 - **เสียงพากย์และฟอนต์ไทย** — ควรยังใช้ `edge-tts` เจนเสียงพากย์ไทยก่อนแล้วค่อย import เข้า Concat และควรทดสอบฉากสั้นๆ เพื่อตรวจการแสดงสระ/วรรณยุกต์ภาษาไทยใน `title_add` / `captions_add` ก่อนทำคลิปเต็ม
@@ -111,6 +111,7 @@ output.mp4
 
 ## เชื่อมโยงกับเนื้อหาอื่นในคลัง
 
+- [event-recap-mcp.md](event-recap-mcp.md) — Pipeline สรุปเหตุการณ์ ≤ 5 นาทีจาก `.jpg` + `.mp4` เรียงตาม metadata + เปรียบเทียบ `jub0t/Concat` vs `storytold/filmcraft` และคู่แข่ง Video Editor MCP ทั้งหมด
 - [07-photo-story-ideas.md](../07-photo-story-ideas.md) — หลักการทำวิดีโอเล่าเรื่องยาว ~10 นาทีจากภาพถ่ายจริง (โครง 3 องก์, ข้อควรระวัง EXIF ภาพสแกน, การ upscale ฟุตเทจเก่า, และความเป็นส่วนตัว)
 - [kruapiwat/02-gemini-ffmpeg-tts.md](../kruapiwat/02-gemini-ffmpeg-tts.md) — การใช้ **Edge-TTS** + **FFmpeg** และเปรียบเทียบทางเลือกเสียงพากย์ไทย (ElevenLabs / Gemini TTS / Edge-TTS)
 - [kruapiwat/01-claude-series.md](../kruapiwat/01-claude-series.md) — แนวคิดให้ AI เขียนโค้ดสร้างวิดีโอแทนการเจนวิดีโอตรง (HTML/CSS/JS + FFmpeg)

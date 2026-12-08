@@ -4,7 +4,7 @@
 
 - **ชุดที่ 1** — ครู... เล่าเรื่อง (@Teerawattappala): การ์ตูนกระดาษตัดแปะ 30 วินาที 6 บท
 - **ชุดที่ 2** — ครูอภิวัฒน์ "สอนสร้างสื่อ" (@KruApiwat): ซีรีส์ Claude สร้างคลิป + สาย Gemini/ffmpeg + สายเจนวิดีโอตรง
-- **ชุดที่ 3** — Automated Video Pipeline: สร้างวิดีโอเล่าเรื่องจากภาพถ่ายอัตโนมัติด้วย Claude Code / Antigravity (`storyboard.json` + `edge-tts` + FFmpeg / Remotion / Concat MCP)
+- **ชุดที่ 3** — Automated Video Pipeline: สร้างวิดีโอเล่าเรื่องจากภาพถ่ายและวิดีโอสรุปเหตุการณ์อัตโนมัติด้วย Claude Code / Antigravity (`storyboard.json` / `edit_plan.json` + `edge-tts` + FFmpeg / Remotion / Video Editor MCP)
 
 ---
 
@@ -67,18 +67,19 @@
 
 ---
 
-## ชุดที่ 3 — Automated Video Pipeline: สร้างวิดีโอเล่าเรื่องจากภาพถ่ายอัตโนมัติ
+## ชุดที่ 3 — Automated Video Pipeline: สร้างวิดีโอเล่าเรื่อง & สรุปเหตุการณ์อัตโนมัติ
 
-แนวทางทำวิดีโอเล่าเรื่องความยาว ~10 นาที จากหลายโฟลเดอร์ภาพถ่าย + Storyboard ข้อความ + เสียงพากย์ + เพลงประกอบ โดยใช้ **Claude Code** หรือ **Antigravity** สั่งรันอัตโนมัติทั้ง Pipeline (สรุปจาก [Gemini Share](https://share.gemini.google/4KI7L8M5H8uk) เมื่อ 2026-12-06)
+แนวทางใช้ **Claude Code** หรือ **Antigravity** สั่งรันอัตโนมัติทั้ง Pipeline ทั้งสายภาพถ่ายเล่าเรื่องยาว ~10 นาที และสายสรุปเหตุการณ์ ≤ 5 นาทีจาก `.jpg` + `.mp4` ปนกัน พร้อมเปรียบเทียบ Video Editor MCP (สรุปจาก [Gemini Share 1](https://share.gemini.google/4KI7L8M5H8uk) เมื่อ 2026-12-06 และ [Gemini Share 2](https://share.gemini.google/dlnvEZos8MXM) เมื่อ 2026-12-09)
 
 | ไฟล์ | เนื้อหา |
 |---|---|
 | [pipelines/automated-photo-video.md](pipelines/automated-photo-video.md) | โครงสร้าง `storyboard.json`, พากย์เสียงไทยอัตโนมัติด้วย `edge-tts`, เปรียบเทียบ **Python + FFmpeg** vs **Remotion (React)** vs **Concat (MCP)**, มิกซ์ BGM ด้วย Audio Ducking และเคล็ดลับ Scene Cache / Draft mode สำหรับคลิปยาว |
+| [pipelines/event-recap-mcp.md](pipelines/event-recap-mcp.md) | Pipeline สรุปเหตุการณ์ ≤ 5 นาทีจาก `.jpg` + `.mp4` เรียงตาม metadata (แก้ปัญหา timezone UTC vs `+07:00`, เน้นวิดีโอก่อน, คัดช่วงสำคัญลง `edit_plan.json`) + เปรียบเทียบ **`jub0t/Concat`** vs **`storytold/filmcraft`** และแผนที่คู่แข่ง Video Editor MCP ทั้งหมด |
 
 **ประเด็นเด่นของชุดนี้**
-- **ไฟล์กลาง `storyboard.json`** — สแกนภาพจากหลายโฟลเดอร์ (ตามชื่อไฟล์หรือวันที่ EXIF) จับคู่บทพากย์และเก็บ `duration` เสียงจริงให้ภาพเปลี่ยนจังหวะพอดีกับเสียง
+- **ไฟล์กลาง `storyboard.json` / `edit_plan.json`** — แยกขั้นตอน Pre-processing (สแกนไฟล์, normalize metadata เวลา, คัดช็อต/จับคู่บทพากย์) ด้วย Python ออกจากขั้นตอนประกอบวิดีโอ เพื่อไม่ให้ AI สแกนไฟล์ดิบผ่าน MCP ตรงๆ จนเปลือง context
 - **พากย์เสียงฟรีแบบ Batch ด้วย `edge-tts`** — เสียงไทย `th-TH-PremwadeeNeural` (หญิง) / `th-TH-NiwatNeural` (ชาย) ได้ทั้ง `.mp3` และซับ `.srt`/`.vtt`
-- **เลือกสาย Render ตามงาน** — **Python + FFmpeg** เร็วและเสถียรสุดสำหรับให้ Claude เขียนสคริปต์ (10 นาที Render ~1–3 นาที, แยก Scene Cache + `--draft`/`--final` ได้), **Remotion (React)** สำหรับงานโมชัน/ซับเคลื่อนไหว, หรือ **Concat (`jub0t/Concat`)** ที่เป็น open-source CapCut พร้อม MCP ในตัว สำหรับแนวทาง Hybrid (AI วางโครง + คนเปิด GUI เก็บงาน)
+- **เลือกสาย Render / MCP ตามงาน** — **Python + FFmpeg** (หรือ `kinocut`) เร็วและเสถียรสุดแบบ Zero GUI, **`jub0t/Concat`** เด่นสุดสำหรับ Hybrid AI + GUI บน Windows (MCP กระชับ, มี `preview_frame` และ Whisper offline), **`storytold/filmcraft`** เด่นสาย Premiere Pro + Live Mode, **Remotion** สำหรับงานโมชัน/Template, หรือเจน **`.fcpxml`/`.kdenlive`** เข้า DaVinci Resolve (Free) / Kdenlive โดยตรง
 
 ---
 
