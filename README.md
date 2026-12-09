@@ -4,7 +4,7 @@
 
 - **ชุดที่ 1** — ครู... เล่าเรื่อง (@Teerawattappala): การ์ตูนกระดาษตัดแปะ 30 วินาที 6 บท
 - **ชุดที่ 2** — ครูอภิวัฒน์ "สอนสร้างสื่อ" (@KruApiwat): ซีรีส์ Claude สร้างคลิป + สาย Gemini/ffmpeg + สายเจนวิดีโอตรง
-- **ชุดที่ 3** — Automated Video Pipeline: สร้างวิดีโอเล่าเรื่องจากภาพถ่ายและวิดีโอสรุปเหตุการณ์อัตโนมัติด้วย Claude Code / Antigravity (`storyboard.json` / `edit_plan.json` + `edge-tts` + FFmpeg / Remotion / Video Editor MCP)
+- **ชุดที่ 3** — Automated Video Pipeline: สร้างวิดีโอเล่าเรื่องจากภาพถ่าย, วิดีโอสรุปเหตุการณ์, และแปลซับ/พากย์เสียงอัตโนมัติด้วย Claude Code / Antigravity (`storyboard.json` / `edit_plan.json` + `edge-tts` + FFmpeg / Remotion / Video Editor MCP / VideoLingo)
 
 ---
 
@@ -75,11 +75,13 @@
 |---|---|
 | [pipelines/automated-photo-video.md](pipelines/automated-photo-video.md) | โครงสร้าง `storyboard.json`, พากย์เสียงไทยอัตโนมัติด้วย `edge-tts`, เปรียบเทียบ **Python + FFmpeg** vs **Remotion (React)** vs **Concat (MCP)**, มิกซ์ BGM ด้วย Audio Ducking และเคล็ดลับ Scene Cache / Draft mode สำหรับคลิปยาว |
 | [pipelines/event-recap-mcp.md](pipelines/event-recap-mcp.md) | Pipeline สรุปเหตุการณ์ ≤ 5 นาทีจาก `.jpg`/`.heic` + `.mp4` เรียงตาม metadata + เปรียบเทียบ **`jub0t/Concat`** vs **`storytold/filmcraft`** vs **[`kajisho5/ffmpeg-skill`](https://github.com/kajisho5/ffmpeg-skill)** + บทเรียนจากงานจริง (กันสั่น 2-pass `vidstab`, แก้ `zoompan` กระตุก, แพนพาโนรามา, Contact Sheets ประหยัด token, `loudnorm` -14 LUFS และ `look.py` ตรวจภาพผลลัพธ์) |
+| [pipelines/videolingo.md](pipelines/videolingo.md) | **[`Huanshere/VideoLingo`](https://github.com/Huanshere/VideoLingo)** — Pipeline แปลซับ 2 ภาษา, ตัดคำระดับคำ (`Qwen3-ASR` + `ForcedAligner`), คุมคำศัพท์เฉพาะ (`terminology.json`), พากย์/โคลนเสียง (`GPT-SoVITS` / `CosyVoice2` / `Edge-TTS`) และสั่งงานผ่าน Local HTTP API (`uv run start.py --api`) |
 
 **ประเด็นเด่นของชุดนี้**
 - **ไฟล์กลาง `storyboard.json` / `edit_plan.json`** — แยกขั้นตอน Pre-processing (สแกนไฟล์, normalize metadata เวลา, คัดช็อต/จับคู่บทพากย์) ด้วย Python ออกจากขั้นตอนประกอบวิดีโอ เพื่อไม่ให้ AI สแกนไฟล์ดิบผ่าน MCP ตรงๆ จนเปลือง context
 - **พากย์เสียงฟรีแบบ Batch ด้วย `edge-tts`** — เสียงไทย `th-TH-PremwadeeNeural` (หญิง) / `th-TH-NiwatNeural` (ชาย) ได้ทั้ง `.mp3` และซับ `.srt`/`.vtt`
 - **เลือกสาย Render / MCP ตามงาน** — **Python + FFmpeg** (หรือ `kinocut`) เร็วและเสถียรสุดแบบ Zero GUI, **`jub0t/Concat`** เด่นสุดสำหรับ Hybrid AI + GUI บน Windows (MCP กระชับ, มี `preview_frame` และ Whisper offline), **`storytold/filmcraft`** เด่นสาย Premiere Pro + Live Mode, **Remotion** สำหรับงานโมชัน/Template, หรือเจน **`.fcpxml`/`.kdenlive`** เข้า DaVinci Resolve (Free) / Kdenlive โดยตรง
+- **แปลซับ 2 ภาษา & พากย์เสียงทับอัตโนมัติ** — **[`Huanshere/VideoLingo`](https://github.com/Huanshere/VideoLingo)** ครบจบทั้งถอดเสียง (`Qwen3-ASR`), คุมคำศัพท์, แปลซับ 2 ภาษา, พากย์/โคลนเสียง (`GPT-SoVITS` / `CosyVoice2` / `Edge-TTS`) และมี Local HTTP API (`localhost:8000`) ให้ AI Agent สั่งรันเป็นขั้นตอนได้ (ถ้าต้นฉบับเป็นภาษาไทย แนะนำส่ง `.srt` จาก `faster-whisper` เข้าไปแปล)
 
 ---
 
